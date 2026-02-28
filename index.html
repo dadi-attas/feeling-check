@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f0e6ff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Feeling Check" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>Feeling Check</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Arial', sans-serif;
+      background: linear-gradient(145deg, #f0e6ff 0%, #fce4ec 50%, #e8f5e9 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      direction: rtl;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 420px;
+      min-height: 100vh;
+      padding: 24px 20px;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ── Welcome / Splash Screen ── */
+    #splash {
+      justify-content: center;
+      gap: 18px;
+      text-align: center;
+      background: linear-gradient(160deg, #e8d5ff 0%, #fce4ec 100%);
+    }
+
+    .splash-emoji {
+      font-size: 72px;
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .splash-title {
+      font-size: 36px;
+      font-weight: 800;
+      color: #5b2d8e;
+      letter-spacing: -0.5px;
+    }
+
+    .splash-subtitle {
+      font-size: 17px;
+      font-weight: 700;
+      color: #5b2d8e;
+      line-height: 1.4;
+    }
+
+    .splash-desc {
+      font-size: 15px;
+      color: #8e6aad;
+      line-height: 1.6;
+      margin-top: -6px;
+    }
+
+    .welcome-features {
+      background: rgba(255,255,255,0.72);
+      border-radius: 20px;
+      padding: 6px 18px;
+      width: 100%;
+      max-width: 340px;
+      backdrop-filter: blur(8px);
+    }
+
+    .welcome-feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: #5b2d8e;
+      border-bottom: 1px solid rgba(155,89,182,0.1);
+      text-align: right;
+    }
+
+    .welcome-feature-item:last-child { border-bottom: none; }
+    .welcome-feature-item .fi { font-size: 20px; flex-shrink: 0; }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      background: linear-gradient(135deg, #9b59b6, #7d3c98);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 16px 40px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(155, 89, 182, 0.4);
+      transition: transform 0.15s, box-shadow 0.15s;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+      box-shadow: 0 3px 10px rgba(155, 89, 182, 0.3);
+    }
+
+    /* ── Onboarding ── */
+    #onboarding {
+      justify-content: flex-start;
+      gap: 0;
+      padding-top: 20px;
+      padding-bottom: 40px;
+    }
+
+    .onboarding-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .onboarding-header h2 {
+      font-size: 24px;
+      font-weight: 800;
+      color: #5b2d8e;
+    }
+
+    .onboarding-header p {
+      font-size: 13px;
+      color: #9b7bb8;
+      margin-top: 4px;
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #e0cff5;
+      border-radius: 10px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #9b59b6, #e91e8c);
+      border-radius: 10px;
+      transition: width 0.4s ease;
+    }
+
+    /* Privacy Card */
+    .privacy-card {
+      background: #fffde7;
+      border: 1.5px solid #ffe082;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .privacy-card .icon {
+      font-size: 22px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .privacy-card p {
+      font-size: 13px;
+      color: #6d4c00;
+      line-height: 1.5;
+    }
+
+    /* Form Groups */
+    .form-group {
+      width: 100%;
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #5b2d8e;
+      margin-bottom: 8px;
+    }
+
+    .form-hint {
+      font-size: 11px;
+      color: #b39ddb;
+      font-weight: 400;
+      margin-right: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 2px solid #d1b3f0;
+      border-radius: 14px;
+      font-size: 16px;
+      color: #4a235a;
+      background: white;
+      outline: none;
+      transition: border-color 0.2s;
+      direction: rtl;
+    }
+
+    .form-input:focus {
+      border-color: #9b59b6;
+      box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.15);
+    }
+
+    /* Gender Toggle */
+    .gender-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .gender-btn {
+      flex: 1;
+      padding: 13px 10px;
+      border: 2px solid #d1b3f0;
+      border-radius: 14px;
+      background: white;
+      font-size: 15px;
+      font-weight: 700;
+      color: #9b7bb8;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .gender-btn.selected {
+      background: #9b59b6;
+      border-color: #9b59b6;
+      color: white;
+      box-shadow: 0 4px 12px rgba(155, 89, 182, 0.35);
+    }
+
+    /* Avatars */
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .avatar-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .avatar-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      transition: all 0.2s;
+      overflow: hidden;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-item.selected .avatar-circle {
+      border-color: #9b59b6;
+      box-shadow: 0 0 0 4px rgba(155, 89, 182, 0.25);
+    }
+
+    .avatar-item svg {
+      width: 66px;
+      height: 66px;
+    }
+
+    .avatar-label {
+      font-size: 11px;
+      color: #9b7bb8;
+    }
+
+    .avatar-item.selected .avatar-label {
+      color: #5b2d8e;
+      font-weight: 700;
+    }
+
+    /* Hidden avatars by gender */
+    .avatar-item[data-gender="female"] { display: none; }
+    .avatar-item[data-gender="male"] { display: flex; }
+
+    /* Time picker */
+    .time-select {
+      width: 100%;
+      padding: 13px 16px;
+      border: 2px solid #d1b3f0;
+      border-radius: 14px;
+      font-size: 16px;
+      color: #4a235a;
+      background: white;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      direction: rtl;
+    }
+
+    .time-select:focus {
+      border-color: #9b59b6;
+    }
+
+    .select-wrapper {
+      position: relative;
+    }
+
+    .select-wrapper::after {
+      content: '▾';
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9b59b6;
+      pointer-events: none;
+      font-size: 16px;
+    }
+
+    /* ── Home Screen ── */
+    #home {
+      justify-content: center;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .home-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 4px solid #9b59b6;
+      overflow: hidden;
+      margin: 0 auto;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .home-avatar svg {
+      width: 94px;
+      height: 94px;
+    }
+
+    .welcome-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #5b2d8e;
+    }
+
+    .welcome-sub {
+      font-size: 14px;
+      color: #9b7bb8;
+      line-height: 1.5;
+    }
+
+    .home-card {
+      background: white;
+      border-radius: 20px;
+      padding: 18px 20px;
+      width: 100%;
+      box-shadow: 0 4px 20px rgba(155, 89, 182, 0.12);
+    }
+
+    .home-card p {
+      font-size: 14px;
+      color: #b39ddb;
+      line-height: 1.6;
+    }
+
+    .home-done-badge {
+      background: #e8f5e9;
+      border: 1.5px solid #a5d6a7;
+      border-radius: 16px;
+      padding: 14px 18px;
+      width: 100%;
+      text-align: center;
+      font-size: 14px;
+      color: #2e7d32;
+      font-weight: 600;
+    }
+
+    /* ── Stats Bar ── */
+    .stats-bar {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .stat-chip {
+      flex: 1;
+      background: white;
+      border-radius: 16px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 2px 12px rgba(155, 89, 182, 0.1);
+    }
+
+    .stat-icon { font-size: 22px; line-height: 1; }
+    .stat-value { font-size: 20px; font-weight: 800; color: #4a235a; }
+    .stat-label { font-size: 11px; color: #9b7bb8; }
+
+    /* ── Coin Toast ── */
+    .coin-toast {
+      position: fixed;
+      bottom: -70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #4a235a;
+      color: white;
+      padding: 13px 26px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 700;
+      z-index: 1000;
+      transition: bottom 0.35s cubic-bezier(.4,0,.2,1), opacity 0.35s;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 6px 24px rgba(74, 35, 90, 0.35);
+    }
+
+    .coin-toast.show { bottom: 28px; }
+
+    /* ── Quiz Done – Rewards ── */
+    .done-rewards {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reward-row {
+      background: white;
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(155, 89, 182, 0.1);
+      font-size: 14px;
+    }
+
+    .reward-label { color: #7b5ea7; }
+    .reward-amount { font-weight: 800; color: #4a235a; font-size: 16px; }
+
+    /* ── Done Insight ── */
+    .done-insight {
+      width: 100%;
+      background: linear-gradient(135deg, #f3e5f5 0%, #fce4ec 100%);
+      border: 1.5px solid #e0b4f0;
+      border-radius: 20px;
+      padding: 18px 20px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: #4a235a;
+      line-height: 1.6;
+      box-shadow: 0 3px 14px rgba(155,89,182,0.1);
+    }
+
+    .done-insight-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #b39ddb;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    /* ── Shop Screen ── */
+    #shop {
+      justify-content: flex-start;
+      gap: 0;
+      padding-top: 20px;
+      padding-bottom: 40px;
+    }
+
+    .shop-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .btn-back {
+      background: none;
+      border: none;
+      font-size: 16px;
+      font-weight: 700;
+      color: #9b59b6;
+      cursor: pointer;
+      padding: 8px 4px;
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #9b59b6;
+      border: 2px solid #d1b3f0;
+      border-radius: 50px;
+      padding: 13px 30px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      max-width: 280px;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+      background: #f5eeff;
+    }
+
+    .shop-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #5b2d8e;
+    }
+
+    .shop-balance {
+      background: white;
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #4a235a;
+      box-shadow: 0 2px 8px rgba(155,89,182,0.15);
+    }
+
+    .shop-tier {
+      width: 100%;
+      margin-bottom: 22px;
+    }
+
+    .tier-header {
+      font-size: 13px;
+      font-weight: 700;
+      color: #9b7bb8;
+      margin-bottom: 10px;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .shop-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      position: relative;
+      padding: 10px 4px 8px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      background: white;
+      box-shadow: 0 2px 10px rgba(155,89,182,0.09);
+      transition: transform 0.15s;
+    }
+
+    .shop-item:active { transform: scale(0.95); }
+
+    .shop-item.equipped {
+      border-color: #9b59b6;
+      box-shadow: 0 0 0 3px rgba(155,89,182,0.2);
+    }
+
+    .shop-item-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .shop-item-circle svg { width: 62px; height: 62px; }
+
+    .shop-item.locked .shop-item-circle {
+      filter: grayscale(1);
+      opacity: 0.5;
+    }
+
+    .lock-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      pointer-events: none;
+    }
+
+    .shop-item-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #5b2d8e;
+      text-align: center;
+    }
+
+    .shop-item-price {
+      font-size: 11px;
+      color: #9b7bb8;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .shop-item.equipped .shop-item-price { color: #9b59b6; font-weight: 700; }
+    .shop-item.unlocked .shop-item-price { color: #4caf50; font-weight: 700; }
+
+    @keyframes unlockPop {
+      0%   { transform: scale(1); }
+      35%  { transform: scale(1.28); }
+      65%  { transform: scale(0.91); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%       { transform: translateX(-7px); }
+      40%       { transform: translateX(7px); }
+      60%       { transform: translateX(-4px); }
+      80%       { transform: translateX(4px); }
+    }
+
+    /* ── Quiz Screen ── */
+    #quiz {
+      justify-content: flex-start;
+      gap: 0;
+      padding-top: 28px;
+    }
+
+    .quiz-header {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .quiz-counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: #9b7bb8;
+      text-align: center;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .quiz-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e0cff5;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #9b59b6, #e91e8c);
+      border-radius: 10px;
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    }
+
+    .quiz-card {
+      width: 100%;
+      background: white;
+      border-radius: 24px;
+      padding: 32px 22px 28px;
+      margin: 24px 0 20px;
+      box-shadow: 0 6px 30px rgba(155, 89, 182, 0.14);
+      text-align: center;
+      animation: cardIn 0.35s cubic-bezier(.4,0,.2,1);
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .quiz-emoji {
+      font-size: 52px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .quiz-question {
+      font-size: 20px;
+      font-weight: 800;
+      color: #4a235a;
+      line-height: 1.4;
+    }
+
+    .quiz-answers {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quiz-answers.two-cols {
+      flex-direction: row;
+    }
+
+    .answer-btn {
+      flex: 1;
+      padding: 15px 12px;
+      border: 2px solid #d1b3f0;
+      border-radius: 16px;
+      background: white;
+      font-size: 16px;
+      font-weight: 700;
+      color: #5b2d8e;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .answer-btn:active {
+      transform: scale(0.96);
+      background: #9b59b6;
+      color: white;
+      border-color: #9b59b6;
+    }
+
+    .answer-btn:hover {
+      background: #f5eeff;
+      border-color: #9b59b6;
+    }
+
+    /* ── Quiz Done Screen ── */
+    #quiz-done {
+      justify-content: center;
+      text-align: center;
+      gap: 20px;
+    }
+
+    .done-emoji {
+      font-size: 80px;
+      animation: bounce 1s ease-in-out 2;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      40%       { transform: translateY(-18px); }
+      60%       { transform: translateY(-10px); }
+    }
+
+    .done-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #5b2d8e;
+    }
+
+    .done-subtitle {
+      font-size: 16px;
+      color: #9b7bb8;
+      line-height: 1.5;
+    }
+
+    .done-summary {
+      width: 100%;
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(155,89,182,0.12);
+      text-align: right;
+    }
+
+    .done-summary h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #5b2d8e;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0e6ff;
+      font-size: 13px;
+    }
+
+    .summary-row:last-child { border-bottom: none; }
+
+    .summary-q { color: #7b5ea7; flex: 1; padding-left: 8px; }
+    .summary-a { color: #4a235a; font-weight: 700; flex-shrink: 0; }
+
+    /* ── Notification Prompt Screen ── */
+    #notif-prompt {
+      justify-content: center;
+      gap: 22px;
+      text-align: center;
+      background: linear-gradient(160deg, #e8d5ff 0%, #fce4ec 100%);
+    }
+
+    .notif-icon {
+      font-size: 72px;
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    .notif-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #5b2d8e;
+      line-height: 1.3;
+    }
+
+    .notif-desc {
+      font-size: 15px;
+      color: #8e6aad;
+      line-height: 1.6;
+      max-width: 300px;
+    }
+
+    .notif-time-badge {
+      background: rgba(255,255,255,0.8);
+      border-radius: 16px;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #5b2d8e;
+      backdrop-filter: blur(8px);
+    }
+
+    /* ── Weekly Summary Screen ── */
+    #weekly-summary {
+      justify-content: flex-start;
+      gap: 18px;
+      padding-top: 28px;
+      padding-bottom: 40px;
+      text-align: center;
+    }
+
+    .weekly-header-emoji { font-size: 58px; }
+
+    .weekly-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #5b2d8e;
+    }
+
+    .weekly-days {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .weekly-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .weekly-day-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 3px solid #d1b3f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      transition: all 0.3s;
+    }
+
+    .weekly-day-circle.active {
+      background: linear-gradient(135deg, #9b59b6, #7d3c98);
+      border-color: #9b59b6;
+      color: white;
+      box-shadow: 0 4px 14px rgba(155,89,182,0.4);
+    }
+
+    .weekly-day-circle.inactive {
+      background: #f5f0fa;
+      color: #d1b3f0;
+    }
+
+    .weekly-day-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #9b7bb8;
+    }
+
+    .weekly-stats-card {
+      width: 100%;
+      background: white;
+      border-radius: 20px;
+      padding: 16px 20px;
+      box-shadow: 0 4px 20px rgba(155,89,182,0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .weekly-stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+    }
+
+    .weekly-stat-label { color: #7b5ea7; }
+    .weekly-stat-value { font-weight: 800; color: #4a235a; font-size: 16px; }
+
+    .weekly-potential {
+      background: #f0e6ff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #7b5ea7;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .weekly-badge {
+      background: linear-gradient(135deg, #9b59b6, #e91e8c);
+      color: white;
+      border-radius: 50px;
+      padding: 10px 28px;
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: 0 4px 16px rgba(155,89,182,0.35);
+    }
+
+    .weekly-message {
+      font-size: 15px;
+      color: #5b2d8e;
+      font-weight: 600;
+      line-height: 1.6;
+      max-width: 300px;
+    }
+
+    /* ── Settings Screen ── */
+    #settings {
+      justify-content: flex-start;
+      gap: 0;
+      padding-top: 20px;
+      padding-bottom: 40px;
+    }
+
+    .settings-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .settings-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #5b2d8e;
+    }
+
+    .settings-section {
+      width: 100%;
+      background: white;
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 20px rgba(155,89,182,0.1);
+      margin-bottom: 16px;
+    }
+
+    .settings-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #b39ddb;
+      letter-spacing: 0.6px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .settings-avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .btn-danger {
+      background: white;
+      color: #e53935;
+      border: 2px solid #ffcdd2;
+      border-radius: 50px;
+      padding: 14px 30px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      max-width: 280px;
+      transition: all 0.15s;
+    }
+
+    .btn-danger:active {
+      background: #ffebee;
+      transform: scale(0.97);
+    }
+
+    /* ── Install Button ── */
+    .btn-install {
+      background: linear-gradient(135deg, #5b2d8e, #9b59b6);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 15px 32px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      max-width: 280px;
+      box-shadow: 0 6px 20px rgba(91,45,142,0.4);
+      transition: transform 0.15s;
+      animation: installPulse 2.5s ease-in-out infinite;
+    }
+
+    .btn-install:active { transform: scale(0.97); }
+
+    @keyframes installPulse {
+      0%, 100% { box-shadow: 0 6px 20px rgba(91,45,142,0.4); }
+      50%       { box-shadow: 0 6px 28px rgba(91,45,142,0.7); }
+    }
+
+    /* ── Invite Button ── */
+    .btn-invite {
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 30px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      max-width: 280px;
+      box-shadow: 0 4px 16px rgba(37,211,102,0.35);
+      transition: transform 0.15s;
+    }
+
+    .btn-invite:active { transform: scale(0.97); }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════ SPLASH / WELCOME ══════════════════════════════════ -->
+<div class="screen active" id="splash">
+  <div class="splash-emoji">💜</div>
+  <div class="splash-title">Feeling Check</div>
+  <div class="splash-subtitle">משפרת מצב הרוח הרשמית שלך.</div>
+  <div class="splash-desc">נפתח את הבוקר ביחד<br>ונהפוך את היום לטוב יותר.</div>
+
+  <div class="welcome-features">
+    <div class="welcome-feature-item"><span class="fi">⏱</span><span>בדיקה יומית של 2 דקות</span></div>
+    <div class="welcome-feature-item"><span class="fi">😄</span><span>קלילה, משחקית, ללא שיפוטיות</span></div>
+    <div class="welcome-feature-item"><span class="fi">📅</span><span>ימים א׳–ה׳ בלבד</span></div>
+    <div class="welcome-feature-item"><span class="fi">🎉</span><span>רק בשביל הכיף</span></div>
+  </div>
+
+  <button class="btn-primary" onclick="goWelcomed()">בואו נתחיל ←</button>
+</div>
+
+<!-- ════════════════════════════════ ONBOARDING ════════════════════════════════ -->
+<div class="screen" id="onboarding">
+
+  <div class="onboarding-header">
+    <h2>הגדרה ראשונית</h2>
+    <p>רק פעם אחת, מבטיחים 😊</p>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+  </div>
+
+  <!-- Privacy -->
+  <div class="privacy-card">
+    <span class="icon">🔒</span>
+    <p>האפליקציה <strong>לא צריכה ולא תבקש</strong> גישה למידע מהטלפון שלך. כל המידע נשמר אצלך במכשיר בלבד.</p>
+  </div>
+
+  <!-- Name -->
+  <div class="form-group">
+    <label class="form-label">
+      שם פרטי
+      <span class="form-hint">(אפשר גם שם בדוי)</span>
+    </label>
+    <input
+      class="form-input"
+      type="text"
+      id="inputName"
+      placeholder="לדוגמה: רועי, שקד, כוכב..."
+      maxlength="30"
+      oninput="updateProgress()"
+    />
+  </div>
+
+  <!-- Age -->
+  <div class="form-group">
+    <label class="form-label">גיל</label>
+    <input
+      class="form-input"
+      type="number"
+      id="inputAge"
+      placeholder="הגיל שלך"
+      min="5"
+      max="120"
+      inputmode="numeric"
+      oninput="updateProgress()"
+    />
+  </div>
+
+  <!-- Gender -->
+  <div class="form-group">
+    <label class="form-label">מגדר</label>
+    <div class="gender-row">
+      <button class="gender-btn" id="btnMale" onclick="selectGender('male')">
+        👦 גבר
+      </button>
+      <button class="gender-btn" id="btnFemale" onclick="selectGender('female')">
+        👧 אישה
+      </button>
+    </div>
+  </div>
+
+  <!-- Avatar -->
+  <div class="form-group" id="avatarSection">
+    <label class="form-label">בחר אווטאר</label>
+    <div class="avatar-grid" id="avatarGrid">
+
+      <!-- Male avatars -->
+      <div class="avatar-item" data-gender="male" data-id="m1" onclick="selectAvatar(this)">
+        <div class="avatar-circle">
+          <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="40" fill="#fde8d8"/>
+            <ellipse cx="40" cy="68" rx="22" ry="16" fill="#7e57c2"/>
+            <rect x="34" y="49" width="12" height="10" rx="6" fill="#f4b8a0"/>
+            <circle cx="40" cy="36" r="18" fill="#f4b8a0"/>
+            <ellipse cx="40" cy="22" rx="18" ry="10" fill="#4a235a"/>
+            <circle cx="33" cy="35" r="2.5" fill="#4a235a"/>
+            <circle cx="47" cy="35" r="2.5" fill="#4a235a"/>
+            <path d="M34 42 Q40 47 46 42" stroke="#c46a3c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="avatar-label">כהה</span>
+      </div>
+
+      <div class="avatar-item" data-gender="male" data-id="m2" onclick="selectAvatar(this)">
+        <div class="avatar-circle">
+          <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="40" fill="#e8f5e9"/>
+            <ellipse cx="40" cy="68" rx="22" ry="16" fill="#42a5f5"/>
+            <rect x="34" y="49" width="12" height="10" rx="6" fill="#ffe0c8"/>
+            <circle cx="40" cy="36" r="18" fill="#ffe0c8"/>
+            <ellipse cx="40" cy="22" rx="18" ry="10" fill="#795548"/>
+            <circle cx="33" cy="35" r="2.5" fill="#4a235a"/>
+            <circle cx="47" cy="35" r="2.5" fill="#4a235a"/>
+            <path d="M34 42 Q40 47 46 42" stroke="#b56c40" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="avatar-label">בהיר</span>
+      </div>
+
+      <div class="avatar-item" data-gender="male" data-id="m3" onclick="selectAvatar(this)">
+        <div class="avatar-circle">
+          <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="40" fill="#fff3e0"/>
+            <ellipse cx="40" cy="68" rx="22" ry="16" fill="#ef5350"/>
+            <rect x="34" y="49" width="12" height="10" rx="6" fill="#ffe0b2"/>
+            <circle cx="40" cy="36" r="18" fill="#ffe0b2"/>
+            <ellipse cx="40" cy="23" rx="18" ry="8" fill="#ff8f00"/>
+            <circle cx="33" cy="35" r="2.5" fill="#4a235a"/>
+            <circle cx="47" cy="35" r="2.5" fill="#4a235a"/>
+            <path d="M34 42 Q40 47 46 42" stroke="#b06020" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <rect x="29" y="31" width="10" height="8" rx="4" fill="none" stroke="#5b2d8e" stroke-width="1.5"/>
+            <rect x="41" y="31" width="10" height="8" rx="4" fill="none" stroke="#5b2d8e" stroke-width="1.5"/>
+            <line x1="39" y1="35" x2="41" y2="35" stroke="#5b2d8e" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <span class="avatar-label">משקפיים</span>
+      </div>
+
+      <!-- Female avatars -->
+      <div class="avatar-item" data-gender="female" data-id="f1" onclick="selectAvatar(this)">
+        <div class="avatar-circle">
+          <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="40" fill="#fce4ec"/>
+            <ellipse cx="40" cy="68" rx="22" ry="16" fill="#ec407a"/>
+            <rect x="34" y="49" width="12" height="10" rx="6" fill="#f4b8a0"/>
+            <circle cx="40" cy="36" r="18" fill="#f4b8a0"/>
+            <ellipse cx="22" cy="42" rx="7" ry="18" fill="#4a235a"/>
+            <ellipse cx="58" cy="42" rx="7" ry="18" fill="#4a235a"/>
+            <ellipse cx="40" cy="21" rx="18" ry="11" fill="#4a235a"/>
+            <circle cx="33" cy="36" r="2.5" fill="#4a235a"/>
+            <circle cx="47" cy="36" r="2.5" fill="#4a235a"/>
+            <line x1="30" y1="33" x2="28" y2="31" stroke="#4a235a" stroke-width="1.2"/>
+            <line x1="33" y1="33" x2="33" y2="31" stroke="#4a235a" stroke-width="1.2"/>
+            <line x1="36" y1="33" x2="38" y2="31" stroke="#4a235a" stroke-width="1.2"/>
+            <path d="M34 42 Q40 47 46 42" stroke="#c46a3c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="avatar-label">שיער כהה</span>
+      </div>
+
+      <div class="avatar-item" data-gender="female" data-id="f2" onclick="selectAvatar(this)">
+        <div class="avatar-circle">
+          <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="40" fill="#e3f2fd"/>
+            <ellipse cx="40" cy="68" rx="22" ry="16" fill="#7986cb"/>
+            <rect x="34" y="49" width="12" height="10" rx="6" fill="#ffe0c8"/>
+            <circle cx="40" cy="36" r="18" fill="#ffe0c8"/>
+            <ellipse cx="22" cy="38" rx="6" ry="13" fill="#ffa000"/>
+            <ellipse cx="58" cy="38" rx="6" ry="13" fill="#ffa000"/>
+            <ellipse cx="40" cy="21" rx="18" ry="11" fill="#ffa000"/>
+            <circle cx="33" cy="36" r="2.5" fill="#4a235a"/>
+            <circle cx="47" cy="36" r="2.5" fill="#4a235a"/>
+            <line x1="30" y1="33" x2="28" y2="31" stroke="#4a235a" stroke-width="1.2"/>
+            <line x1="33" y1="33" x2="33" y2="31" stroke="#4a235a" stroke-width="1.2"/>
+            <path d="M34 42 Q40 47 46 42" stroke="#b06020" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="avatar-label">שיער ג'ינג'י</span>
+      </div>
+
+      <div class="avatar-item" data-gender="female" data-id="f3" onclick="selectAvatar(this)">
+        <div class="avatar-circle">
+          <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="40" fill="#f3e5f5"/>
+            <ellipse cx="40" cy="68" rx="22" ry="16" fill="#ab47bc"/>
+            <rect x="34" y="49" width="12" height="10" rx="6" fill="#ffe0b2"/>
+            <circle cx="40" cy="36" r="18" fill="#ffe0b2"/>
+            <ellipse cx="40" cy="20" rx="18" ry="10" fill="#795548"/>
+            <circle cx="40" cy="14" r="9" fill="#795548"/>
+            <circle cx="33" cy="36" r="2.5" fill="#4a235a"/>
+            <circle cx="47" cy="36" r="2.5" fill="#4a235a"/>
+            <line x1="30" y1="33" x2="28" y2="31" stroke="#4a235a" stroke-width="1.2"/>
+            <line x1="44" y1="33" x2="42" y2="31" stroke="#4a235a" stroke-width="1.2"/>
+            <path d="M34 42 Q40 47 46 42" stroke="#b06020" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <circle cx="22" cy="40" r="2" fill="#ffd700"/>
+            <circle cx="58" cy="40" r="2" fill="#ffd700"/>
+          </svg>
+        </div>
+        <span class="avatar-label">קוקייה</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Notification Time -->
+  <div class="form-group">
+    <label class="form-label">⏰ שעת פוש בוקר</label>
+    <div class="select-wrapper">
+      <select class="time-select" id="inputTime" onchange="updateProgress()">
+        <option value="">בחר שעה...</option>
+        <option value="07:00">07:00 - בוקר מוקדם</option>
+        <option value="07:30">07:30 - בוקר מוקדם</option>
+        <option value="08:00">08:00 - בוקר</option>
+        <option value="08:30">08:30 - בוקר</option>
+        <option value="09:00">09:00 - בוקר</option>
+        <option value="09:30">09:30 - בוקר</option>
+        <option value="10:00">10:00 - בוקר מאוחר</option>
+        <option value="10:30">10:30 - בוקר מאוחר</option>
+        <option value="11:00">11:00 - לפני הצהריים</option>
+      </select>
+    </div>
+    <p style="font-size:12px;color:#b39ddb;margin-top:7px;line-height:1.5;">פוש המעקב נשלח אחר הצהריים, לכן הבוקר מוגבל עד 11:00</p>
+  </div>
+
+  <!-- Submit -->
+  <button class="btn-primary" onclick="completeOnboarding()" style="margin-top: 10px; max-width: 100%;">
+    סיום ← התחל לעקוב
+  </button>
+
+</div>
+
+<!-- ══════════════════════════════════ HOME ══════════════════════════════════ -->
+<div class="screen" id="home">
+  <div style="width:100%;display:flex;justify-content:flex-end;margin-bottom:-10px;">
+    <button onclick="showSettings()" style="background:none;border:none;font-size:24px;cursor:pointer;padding:4px 6px;line-height:1;">⚙️</button>
+  </div>
+  <div class="home-avatar" id="homeAvatar"></div>
+  <div class="welcome-title" id="welcomeTitle">ברוך הבא!</div>
+
+  <!-- Stats bar -->
+  <div class="stats-bar" id="statsBar">
+    <div class="stat-chip">
+      <span class="stat-icon">🔥</span>
+      <span class="stat-value" id="statStreak">0</span>
+      <span class="stat-label">ימים רצופים</span>
+    </div>
+    <div class="stat-chip">
+      <span class="stat-icon">💰</span>
+      <span class="stat-value" id="statCoins">0</span>
+      <span class="stat-label">מטבעות</span>
+    </div>
+  </div>
+
+  <!-- Shown if quiz not done today -->
+  <button class="btn-primary" id="btnStartQuiz" onclick="startQuiz()" style="display:none">
+    ✨ שאלון יומי
+  </button>
+
+  <!-- Shown if quiz already done today -->
+  <div class="home-done-badge" id="homeDoneBadge" style="display:none">
+    ✅ ענית על השאלון היום!<br><span style="font-size:12px;font-weight:400;opacity:.8">נתראה מחר 😊</span>
+  </div>
+
+  <button class="btn-install" id="btnInstall" onclick="installApp()" style="display:none">הורד והתקן 📲</button>
+  <button class="btn-secondary" onclick="showShop()">🛒 חנות אווטרים</button>
+  <button class="btn-invite" onclick="inviteFriend()">הזמן חבר 💜</button>
+
+  <div style="margin-top:auto;padding-top:32px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+    <button onclick="devResetDay()" style="background:none;border:none;font-size:11px;color:#ccc;cursor:pointer;">איפוס יום - מצב פיתוח</button>
+    <button onclick="devResetProfile()" style="background:none;border:none;font-size:11px;color:#ccc;cursor:pointer;">איפוס פרטים אישיים - מצב פיתוח</button>
+    <button onclick="devTestPush()" style="background:none;border:none;font-size:11px;color:#ccc;cursor:pointer;">בדיקת פוש - שלח עכשיו</button>
+    <button onclick="showWeeklySummary()" style="background:none;border:none;font-size:11px;color:#ccc;cursor:pointer;">סיכום שבועי - מצב פיתוח</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ QUIZ ══════════════════════════════════ -->
+<div class="screen" id="quiz">
+
+  <div class="quiz-header" style="width:100%">
+    <div class="quiz-counter" id="quizCounter">שאלה 1 מתוך 5</div>
+    <div class="quiz-progress-bar">
+      <div class="quiz-progress-fill" id="quizProgressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="quiz-card" id="quizCard">
+    <span class="quiz-emoji" id="quizEmoji">🤔</span>
+    <div class="quiz-question" id="quizQuestionText">טוען...</div>
+  </div>
+
+  <div class="quiz-answers" id="quizAnswers"></div>
+
+</div>
+
+<!-- ══════════════════════════════════ QUIZ DONE ══════════════════════════════════ -->
+<div class="screen" id="quiz-done">
+  <div class="done-emoji" id="doneEmoji">🎉</div>
+  <div class="done-title">כל הכבוד!</div>
+  <div class="done-subtitle" id="doneSubtitle">סיימת את השאלון היומי 💜</div>
+
+  <div class="done-insight" id="doneInsight" style="display:none">
+    <div class="done-insight-label">💡 התובנה של היום</div>
+    <div id="doneInsightText"></div>
+  </div>
+
+  <div class="done-rewards" id="doneRewards"></div>
+
+  <div class="done-summary" id="doneSummary"></div>
+
+  <button class="btn-invite" onclick="inviteFriend()">הזמן חבר 💜</button>
+  <button class="btn-primary" onclick="showHome(loadUser())">חזרה לדף הבית</button>
+</div>
+
+<!-- ══════════════════════════════════ NOTIF PROMPT ══════════════════════════════════ -->
+<div class="screen" id="notif-prompt">
+  <div class="notif-icon">🔔</div>
+  <div class="notif-title">תזכורת יומית?</div>
+  <div class="notif-desc">אפשר לשלוח לך תזכורת כל יום בשעה שבחרת, כדי שלא תשכח/י לבדוק את עצמך 🌅</div>
+  <div class="notif-time-badge" id="notifTimeBadge">⏰ בשעה 08:00</div>
+  <button class="btn-primary" onclick="grantNotifications()">כן, תזכיר לי 🔔</button>
+  <button class="btn-secondary" onclick="skipNotifications()" style="max-width:280px">לא עכשיו</button>
+</div>
+
+<!-- ══════════════════════════════════ WEEKLY SUMMARY ══════════════════════════════════ -->
+<div class="screen" id="weekly-summary">
+  <div class="weekly-header-emoji">📊</div>
+  <div class="weekly-title">סיכום שבועי</div>
+
+  <div class="weekly-days" id="weeklyDays"></div>
+
+  <div class="weekly-stats-card">
+    <div class="weekly-stat-row">
+      <span class="weekly-stat-label">💰 מטבעות השבוע</span>
+      <span class="weekly-stat-value" id="weeklyCoins">0</span>
+    </div>
+    <div class="weekly-stat-row">
+      <span class="weekly-stat-label">🔥 רצף מקסימלי</span>
+      <span class="weekly-stat-value" id="weeklyMaxStreak">0</span>
+    </div>
+    <div class="weekly-potential" id="weeklyPotential" style="display:none"></div>
+  </div>
+
+  <div class="weekly-badge" id="weeklyBadge"></div>
+  <div class="weekly-message" id="weeklyMessage"></div>
+
+  <button class="btn-invite" onclick="inviteFriend()">הזמן חבר 💜</button>
+  <button class="btn-primary" onclick="closeWeeklySummary()">לשבוע הבא ←</button>
+</div>
+
+<!-- ══════════════════════════════════ SETTINGS ══════════════════════════════════ -->
+<div class="screen" id="settings">
+  <div class="settings-header">
+    <button class="btn-back" onclick="showHome(loadUser())">← חזרה</button>
+    <div class="settings-title">⚙️ הגדרות</div>
+    <div style="width:60px"></div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-section-title">פרטים אישיים</div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label class="form-label">שם פרטי</label>
+      <input class="form-input" type="text" id="settingsName" maxlength="30" />
+    </div>
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label">גיל</label>
+      <input class="form-input" type="number" id="settingsAge" min="5" max="120" inputmode="numeric" />
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-section-title">⏰ שעת פוש בוקר</div>
+    <div class="select-wrapper">
+      <select class="time-select" id="settingsTime">
+        <option value="07:00">07:00 - בוקר מוקדם</option>
+        <option value="07:30">07:30 - בוקר מוקדם</option>
+        <option value="08:00">08:00 - בוקר</option>
+        <option value="08:30">08:30 - בוקר</option>
+        <option value="09:00">09:00 - בוקר</option>
+        <option value="09:30">09:30 - בוקר</option>
+        <option value="10:00">10:00 - בוקר מאוחר</option>
+        <option value="10:30">10:30 - בוקר מאוחר</option>
+        <option value="11:00">11:00 - לפני הצהריים</option>
+      </select>
+    </div>
+    <p style="font-size:12px;color:#b39ddb;margin-top:7px;line-height:1.5;">פוש המעקב נשלח אחר הצהריים, לכן הבוקר מוגבל עד 11:00</p>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-section-title">🧑 אווטאר פעיל</div>
+    <div class="settings-avatar-grid" id="settingsAvatarGrid"></div>
+  </div>
+
+  <button class="btn-primary" onclick="saveSettings()" style="max-width:100%">שמור שינויים ✓</button>
+
+  <div style="margin-top:24px">
+    <button class="btn-danger" onclick="resetAccount()">🗑️ איפוס חשבון</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ SHOP ══════════════════════════════════ -->
+<div class="screen" id="shop">
+  <div class="shop-header">
+    <button class="btn-back" onclick="showHome(loadUser())">← חזרה</button>
+    <div class="shop-title">🛒 חנות אווטרים</div>
+    <div class="shop-balance" id="shopBalance">💰 0</div>
+  </div>
+  <div id="shopContent" style="width:100%"></div>
+</div>
+
+<!-- ══════════════════════════════════ COIN TOAST ══════════════════════════════════ -->
+<div class="coin-toast" id="coinToast"></div>
+
+<!-- ══════════════════════════════════ SCRIPT ══════════════════════════════════ -->
+<script>
+
+  // ════════════════════════════════════════════════
+  //  QUESTIONS BANK  (25 questions)
+  // ════════════════════════════════════════════════
+  const QUESTIONS = [
+    { id:  1, emoji: "😴", text: "ישנת טוב הלילה?",                         type: "yn" },
+    { id:  2, emoji: "🏃", text: "עשית פעילות גופנית אתמול?",               type: "yn" },
+    { id:  3, emoji: "💧", text: "שתית מספיק מים היום?",                    type: "3", opts: ["כן בטח!", "בינוני", "ממש לא"] },
+    { id:  4, emoji: "🍳", text: "אכלת ארוחת בוקר?",                        type: "3", opts: ["כן ובגדול", "משהו קטן", "דילגתי"] },
+    { id:  5, emoji: "💬", text: "דיברת עם חבר/ה קרוב/ה היום?",            type: "yn" },
+    { id:  6, emoji: "😤", text: "הרגשת לחוץ/ה היום?",                     type: "3", opts: ["כן", "קצת", "בכלל לא"] },
+    { id:  7, emoji: "😂", text: "משהו גרם לך לצחוק היום?",                type: "yn" },
+    { id:  8, emoji: "🧘", text: "הקדשת זמן לעצמך בלבד?",                  type: "yn" },
+    { id:  9, emoji: "✅", text: "הרגשת שהספקת את מה שרצית?",              type: "3", opts: ["בטח!", "חלקית", "ממש לא"] },
+    { id: 10, emoji: "🌸", text: "ראית משהו יפה היום?",                     type: "yn" },
+    { id: 11, emoji: "⚡", text: "מה רמת האנרגיה שלך היום?",               type: "3", opts: ["גבוהה!", "בינונית", "נמוכה"] },
+    { id: 12, emoji: "🥗", text: "אכלת ירקות או פירות היום?",              type: "3", opts: ["כן!", "קצת", "לא"] },
+    { id: 13, emoji: "🌬️", text: "לקחת נשימה עמוקה היום?",                 type: "yn" },
+    { id: 14, emoji: "🤓", text: "למדת או גילית משהו חדש?",                type: "yn" },
+    { id: 15, emoji: "🥰", text: "הרגשת מוערך/ת על ידי מישהו?",            type: "yn" },
+    { id: 16, emoji: "🛌", text: "היה לך קשה לקום הבוקר?",                type: "3", opts: ["ממש לא", "קצת קשה", "מאוד קשה"] },
+    { id: 17, emoji: "🤝", text: "עשית טוב למישהו אחר?",                   type: "yn" },
+    { id: 18, emoji: "🌧️", text: "הרגשת בדידות היום?",                     type: "3", opts: ["לא", "קצת", "כן"] },
+    { id: 19, emoji: "🌳", text: "יצאת החוצה לאוויר צח?",                  type: "yn" },
+    { id: 20, emoji: "📚", text: "קראת/האזנת למשהו מעניין?",               type: "yn" },
+    { id: 21, emoji: "🎯", text: "הרגשת שיש לך שליטה על היום שלך?",       type: "3", opts: ["כן!", "חלקית", "בכלל לא"] },
+    { id: 22, emoji: "💭", text: "הייתה לך שיחה משמעותית?",               type: "yn" },
+    { id: 23, emoji: "🎵", text: "האזנת למוזיקה שמחת אותך?",              type: "yn" },
+    { id: 24, emoji: "😠", text: "הרגשת עצבנות או כעס היום?",              type: "3", opts: ["לא", "קצת", "כן"] },
+    { id: 25, emoji: "⭐", text: "איך תסכם/י את היום בכלל?",              type: "3", opts: ["מצוין!", "בסדר", "קשה"] },
+  ];
+
+  const DONE_MESSAGES = [
+    "עשית את זה! אתה/את פשוט בוס/ית! 👑",
+    "5 שאלות, 5 תשובות - כל הכבוד! 🎊",
+    "המחויבות שלך מרשימה! 💪",
+    "כבר מרגיש/ה טוב יותר, נכון? 😄",
+    "יפה מאוד! ידע עצמי הוא כוח! 🌟",
+  ];
+
+  // ════════════════════════════════════════════════
+  //  STATE
+  // ════════════════════════════════════════════════
+  let selectedGender = null;
+  let selectedAvatarId = null;
+
+  // Quiz state
+  let todayQuestions = [];   // array of Question objects (5 items)
+  let currentQIndex  = 0;
+  let todayAnswers   = [];   // [{ id, text, answer }, ...]
+  let _answerLocked  = false; // prevents double-tap
+
+  // ════════════════════════════════════════════════
+  //  SHOP AVATARS  (12 purchasable)
+  // ════════════════════════════════════════════════
+  const SHOP_AVATARS = [
+    // ── Tier 1 · 50 coins ──────────────────────────
+    { id:'s1', name:'קאובוי', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#e0f2fe"/><ellipse cx="40" cy="68" rx="22" ry="16" fill="#1565c0"/><rect x="34" y="49" width="12" height="10" rx="6" fill="#ffe0b2"/><circle cx="40" cy="36" r="18" fill="#ffe0b2"/><ellipse cx="40" cy="24" rx="23" ry="5" fill="#6d4c41"/><rect x="29" y="13" width="22" height="13" rx="6" fill="#6d4c41"/><rect x="29" y="21" width="22" height="4" rx="1" fill="#4e342e"/><circle cx="33" cy="36" r="2.5" fill="#4a235a"/><circle cx="47" cy="36" r="2.5" fill="#4a235a"/><path d="M34 42 Q40 47 46 42" stroke="#b06020" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>` },
+    { id:'s2', name:'בוס',    svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#fff8e1"/><ellipse cx="40" cy="68" rx="22" ry="16" fill="#212121"/><ellipse cx="40" cy="63" rx="10" ry="9" fill="white"/><polygon points="40,50 37,61 40,66 43,61" fill="#e53935"/><rect x="34" y="49" width="12" height="10" rx="6" fill="#ffe0c8"/><circle cx="40" cy="36" r="18" fill="#ffe0c8"/><ellipse cx="40" cy="22" rx="18" ry="10" fill="#212121"/><circle cx="33" cy="35" r="2.5" fill="#4a235a"/><circle cx="47" cy="35" r="2.5" fill="#4a235a"/><path d="M34 42 Q40 47 46 42" stroke="#b56c40" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>` },
+    { id:'s3', name:'ספורטיבי', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#e8f5e9"/><ellipse cx="40" cy="68" rx="22" ry="16" fill="#43a047"/><rect x="34" y="49" width="12" height="10" rx="6" fill="#ffe0c8"/><circle cx="40" cy="36" r="18" fill="#ffe0c8"/><ellipse cx="40" cy="22" rx="18" ry="10" fill="#795548"/><rect x="22" y="27" width="36" height="7" rx="3" fill="#e53935"/><circle cx="33" cy="37" r="2.5" fill="#4a235a"/><circle cx="47" cy="37" r="2.5" fill="#4a235a"/><path d="M34 43 Q40 48 46 43" stroke="#b06020" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>` },
+    // ── Tier 2 · 80 coins ──────────────────────────
+    { id:'s4', name:'גלשן',   svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#e3f2fd"/><ellipse cx="40" cy="68" rx="22" ry="16" fill="#f57c00"/><rect x="34" y="49" width="12" height="10" rx="6" fill="#ffcc80"/><circle cx="40" cy="36" r="18" fill="#ffcc80"/><ellipse cx="40" cy="21" rx="18" ry="10" fill="#ffd54f"/><rect x="28" y="32" width="10" height="7" rx="3.5" fill="#1565c0"/><rect x="42" y="32" width="10" height="7" rx="3.5" fill="#1565c0"/><line x1="38" y1="35.5" x2="42" y2="35.5" stroke="#1565c0" stroke-width="2"/><line x1="22" y1="35.5" x2="28" y2="35.5" stroke="#1565c0" stroke-width="1.5"/><line x1="52" y1="35.5" x2="58" y2="35.5" stroke="#1565c0" stroke-width="1.5"/><path d="M34 43 Q40 48 46 43" stroke="#b06020" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>` },
+    { id:'s5', name:'כוכבת',  svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#fce4ec"/><ellipse cx="40" cy="68" rx="22" ry="16" fill="#e91e63"/><rect x="34" y="49" width="12" height="10" rx="6" fill="#f4b8a0"/><circle cx="40" cy="36" r="18" fill="#f4b8a0"/><ellipse cx="22" cy="40" rx="7" ry="16" fill="#7b1fa2"/><ellipse cx="58" cy="40" rx="7" ry="16" fill="#7b1fa2"/><ellipse cx="40" cy="21" rx="18" ry="11" fill="#7b1fa2"/><circle cx="33" cy="36" r="2.5" fill="#4a235a"/><circle cx="47" cy="36" r="2.5" fill="#4a235a"/><line x1="30" y1="33" x2="28" y2="31" stroke="#4a235a" stroke-width="1.2"/><line x1="33" y1="33" x2="33" y2="31" stroke="#4a235a" stroke-width="1.2"/><text x="51" y="24" font-size="11" fill="#ffd700">★</text><path d="M34 42 Q40 47 46 42" stroke="#c46a3c" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>` },
+    { id:'s6', name:'גיימר',  svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#e8eaf6"/><ellipse cx="40" cy="68" rx="22" ry="16" fill="#3949ab"/><rect x="34" y="49" width="12" height="10" rx="6" fill="#ffe0c8"/><circle cx="40" cy="36" r="18" fill="#ffe0c8"/><ellipse cx="40" cy="22" rx="18" ry="10" fill="#212121"/><path d="M22 32 Q22 16 40 16 Q58 16 58 32" stroke="#212121" stroke-width="4" fill="none"/><rect x="18" y="29" width="8" height="12" rx="3" fill="#3949ab"/><rect x="54" y="29" width="8" height="12" rx="3" fill="#3949ab"/><circle cx="33" cy="36" r="2.5" fill="#4a235a"/><circle cx="47" cy="36" r="2.5" fill="#4a235a"/><path d="M34 42 Q40 47 46 42" stroke="#b06020" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>` },
+    // ── Tier 3 · 120 coins ─────────────────────────
+    { id:'s7', name:'קוסם',   svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#ede7f6"/><ellipse cx="40" cy="68" rx="22" ry="16" fill="#4527a0"/><rect x="34" y="49" width="12" height="10" rx="6" fill="#ffe0c8"/><circle cx="40" cy="36" r="18" fill="#ffe0c8"/><ellipse cx="40" cy="47" rx="11" ry="9" fill="white"/><polygon points="40,2 26,27 54,27" fill="#311b92"/><ellipse cx="40" cy="27" rx="15" ry="5" fill="#4527a0"/><text x="32" y="20" font-size="8" fill="#ffd700">★</text><text x="41" y="14" font-size="7" fill="#ffd700">★</text><circle cx="33" cy="35" r="2.5" fill="#4a235a"/><circle cx="47" cy="35" r="2.5" fill="#4a235a"/><path d="M35 41 Q40 45 45 41" stroke="#b06020" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>` },
+    { id:'s8', name:"נינג'ה", svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#ffebee"/><ellipse cx="40" cy="68" rx="22" ry="16" fill="#b71c1c"/><rect x="34" y="49" width="12" height="8" rx="2" fill="#212121"/><circle cx="40" cy="36" r="18" fill="#212121"/><ellipse cx="40" cy="22" rx="18" ry="11" fill="#212121"/><rect x="22" y="30" width="36" height="12" rx="2" fill="#212121"/><circle cx="33" cy="34" r="3.5" fill="white"/><circle cx="47" cy="34" r="3.5" fill="white"/><circle cx="33" cy="34" r="2" fill="#4a235a"/><circle cx="47" cy="34" r="2" fill="#4a235a"/></svg>` },
+    { id:'s9', name:'נסיכה',  svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#fff9c4"/><ellipse cx="40" cy="68" rx="22" ry="16" fill="#f9a825"/><rect x="34" y="49" width="12" height="10" rx="6" fill="#ffe0c8"/><circle cx="40" cy="36" r="18" fill="#ffe0c8"/><ellipse cx="22" cy="44" rx="7" ry="20" fill="#ffb300"/><ellipse cx="58" cy="44" rx="7" ry="20" fill="#ffb300"/><ellipse cx="40" cy="22" rx="18" ry="11" fill="#ffb300"/><polygon points="26,24 30,15 35,21 40,12 45,21 50,15 54,24" fill="#ffd700"/><circle cx="40" cy="14" r="2.5" fill="#e91e63"/><circle cx="33" cy="36" r="2.5" fill="#4a235a"/><circle cx="47" cy="36" r="2.5" fill="#4a235a"/><line x1="30" y1="33" x2="28" y2="31" stroke="#4a235a" stroke-width="1.2"/><line x1="33" y1="33" x2="33" y2="31" stroke="#4a235a" stroke-width="1.2"/><path d="M34 42 Q40 47 46 42" stroke="#c46a3c" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>` },
+    // ── Tier 4 · 160 coins ─────────────────────────
+    { id:'s10', name:'חייזר', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#e0f2f1"/><ellipse cx="40" cy="68" rx="22" ry="16" fill="#00695c"/><rect x="34" y="49" width="12" height="10" rx="6" fill="#a5d6a7"/><ellipse cx="40" cy="35" rx="20" ry="22" fill="#a5d6a7"/><line x1="40" y1="13" x2="33" y2="5" stroke="#4caf50" stroke-width="2.5"/><circle cx="33" cy="4" r="3.5" fill="#69f0ae"/><line x1="40" y1="13" x2="47" y2="5" stroke="#4caf50" stroke-width="2.5"/><circle cx="47" cy="4" r="3.5" fill="#69f0ae"/><ellipse cx="32" cy="33" rx="6" ry="8" fill="#1a237e"/><ellipse cx="48" cy="33" rx="6" ry="8" fill="#1a237e"/><ellipse cx="31" cy="30" rx="2" ry="3" fill="#82b1ff"/><ellipse cx="47" cy="30" rx="2" ry="3" fill="#82b1ff"/><circle cx="38.5" cy="41" r="1.2" fill="#7cb97f"/><circle cx="41.5" cy="41" r="1.2" fill="#7cb97f"/><path d="M33 45 Q40 50 47 45" stroke="#2e7d32" stroke-width="2" fill="none" stroke-linecap="round"/></svg>` },
+    { id:'s11', name:'רובוט', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#eceff1"/><ellipse cx="40" cy="68" rx="22" ry="16" fill="#546e7a"/><rect x="34" y="50" width="12" height="8" rx="2" fill="#90a4ae"/><rect x="18" y="19" width="44" height="37" rx="6" fill="#90a4ae"/><rect x="38" y="11" width="4" height="10" rx="2" fill="#607d8b"/><circle cx="40" cy="10" r="5" fill="#f44336"/><rect x="24" y="28" width="12" height="10" rx="2" fill="#1565c0"/><rect x="44" y="28" width="12" height="10" rx="2" fill="#1565c0"/><rect x="26" y="30" width="8" height="6" rx="1" fill="#42a5f5"/><rect x="46" y="30" width="8" height="6" rx="1" fill="#42a5f5"/><rect x="26" y="44" width="28" height="6" rx="3" fill="#263238"/><rect x="28" y="45.5" width="5" height="3" rx="1" fill="#69f0ae"/><rect x="35.5" y="45.5" width="5" height="3" rx="1" fill="#69f0ae"/><rect x="43" y="45.5" width="5" height="3" rx="1" fill="#69f0ae"/></svg>` },
+    { id:'s12', name:'אלוף',  svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#fff3e0"/><ellipse cx="40" cy="68" rx="22" ry="16" fill="#d32f2f"/><rect x="34" y="49" width="12" height="10" rx="6" fill="#ffe0c8"/><circle cx="40" cy="36" r="18" fill="#ffe0c8"/><ellipse cx="40" cy="22" rx="18" ry="10" fill="#5d4037"/><ellipse cx="40" cy="26" rx="19" ry="7" fill="none" stroke="#558b2f" stroke-width="5"/><ellipse cx="24" cy="27" rx="4" ry="6" fill="#689f38" transform="rotate(-20 24 27)"/><ellipse cx="56" cy="27" rx="4" ry="6" fill="#689f38" transform="rotate(20 56 27)"/><circle cx="33" cy="36" r="2.5" fill="#4a235a"/><circle cx="47" cy="36" r="2.5" fill="#4a235a"/><path d="M33 42 Q40 48 47 42" stroke="#b06020" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="38" y="48" width="4" height="9" fill="#ffd700"/><circle cx="40" cy="59" r="6" fill="#ffd700" stroke="#f9a825" stroke-width="1.5"/><text x="37.5" y="63" font-size="9" fill="#795548" font-weight="bold">★</text></svg>` },
+  ];
+
+  // ════════════════════════════════════════════════
+  //  AVATAR SVG MAP
+  // ════════════════════════════════════════════════
+  const avatarSVGs = {};
+  document.querySelectorAll('.avatar-item').forEach(item => {
+    avatarSVGs[item.dataset.id] = item.querySelector('svg').outerHTML;
+  });
+  // Add shop avatars
+  SHOP_AVATARS.forEach(a => { avatarSVGs[a.id] = a.svg; });
+
+  // ════════════════════════════════════════════════
+  //  ON LOAD
+  // ════════════════════════════════════════════════
+  window.addEventListener('load', () => {
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const user = loadUser();
+    if (user && user.name) {
+      showHome(user);
+    } else if (localStorage.getItem('fc_welcomed')) {
+      // Welcome already seen → go straight to onboarding
+      showScreen('onboarding');
+    }
+    // else: stay on welcome/splash screen (first time)
+    updateProgress();
+  });
+
+  // PWA install prompt
+  let _installPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    _installPrompt = e;
+    const btn = document.getElementById('btnInstall');
+    if (btn) btn.style.display = 'block';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    _installPrompt = null;
+    const btn = document.getElementById('btnInstall');
+    if (btn) btn.style.display = 'none';
+    showCoinToast('האפליקציה הותקנה! 📲');
+  });
+
+  function installApp() {
+    if (!_installPrompt) return;
+    _installPrompt.prompt();
+    _installPrompt.userChoice.then(choice => {
+      if (choice.outcome === 'accepted') {
+        const btn = document.getElementById('btnInstall');
+        if (btn) btn.style.display = 'none';
+      }
+      _installPrompt = null;
+    });
+  }
+
+  // ════════════════════════════════════════════════
+  //  ONBOARDING
+  // ════════════════════════════════════════════════
+  function goWelcomed() {
+    localStorage.setItem('fc_welcomed', '1');
+    showScreen('onboarding');
+    updateProgress();
+  }
+
+  function startOnboarding() {
+    showScreen('onboarding');
+    updateProgress();
+  }
+
+  function selectGender(gender) {
+    selectedGender = gender;
+    document.getElementById('btnMale').classList.toggle('selected', gender === 'male');
+    document.getElementById('btnFemale').classList.toggle('selected', gender === 'female');
+
+    document.querySelectorAll('.avatar-item').forEach(item => {
+      item.style.display = item.dataset.gender === gender ? 'flex' : 'none';
+    });
+
+    if (selectedAvatarId && !selectedAvatarId.startsWith(gender[0])) {
+      selectedAvatarId = null;
+      document.querySelectorAll('.avatar-item').forEach(i => i.classList.remove('selected'));
+    }
+
+    updateProgress();
+  }
+
+  function selectAvatar(el) {
+    document.querySelectorAll('.avatar-item').forEach(i => i.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedAvatarId = el.dataset.id;
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const name = document.getElementById('inputName').value.trim();
+    const age  = document.getElementById('inputAge').value.trim();
+    const time = document.getElementById('inputTime').value;
+
+    let filled = 0;
+    if (name)             filled++;
+    if (age)              filled++;
+    if (selectedGender)   filled++;
+    if (selectedAvatarId) filled++;
+    if (time)             filled++;
+
+    document.getElementById('progressFill').style.width = Math.round((filled / 5) * 100) + '%';
+  }
+
+  function completeOnboarding() {
+    const name = document.getElementById('inputName').value.trim();
+    const age  = document.getElementById('inputAge').value.trim();
+    const time = document.getElementById('inputTime').value;
+
+    if (!name)  { alert('נא להזין שם (אפילו בדוי) 😊'); document.getElementById('inputName').focus(); return; }
+    if (!age || isNaN(age) || age < 5 || age > 120) { alert('נא להזין גיל תקין'); document.getElementById('inputAge').focus(); return; }
+    if (!selectedGender)   { alert('נא לבחור מגדר'); return; }
+    if (!selectedAvatarId) { alert('נא לבחור אווטאר 🙂'); return; }
+    if (!time)             { alert('נא לבחור שעה לתזכורת ⏰'); return; }
+
+    const user = { name, age, gender: selectedGender, avatarId: selectedAvatarId, time };
+    saveUser(user);
+    requestNotifPermission(user);
+  }
+
+  // ════════════════════════════════════════════════
+  //  HOME SCREEN
+  // ════════════════════════════════════════════════
+  function showHome(user) {
+    document.getElementById('homeAvatar').innerHTML = avatarSVGs[user.avatarId] || '';
+
+    const prefix = user.gender === 'female' ? 'ברוכה הבאה' : 'ברוך הבא';
+    document.getElementById('welcomeTitle').textContent = `${prefix}, ${user.name}! 💜`;
+
+    // Stats bar
+    const stats = loadStats();
+    document.getElementById('statStreak').textContent = stats.streak;
+    document.getElementById('statCoins').textContent  = stats.coins;
+
+    const alreadyDone = isTodayDone();
+    document.getElementById('btnStartQuiz').style.display   = alreadyDone ? 'none'  : 'block';
+    document.getElementById('homeDoneBadge').style.display  = alreadyDone ? 'block' : 'none';
+
+    showScreen('home');
+    setupNotificationCheck();
+    scheduleWeeklySummaryCheck();
+  }
+
+  // ════════════════════════════════════════════════
+  //  QUIZ  –  BUILD DAILY QUESTIONS
+  // ════════════════════════════════════════════════
+
+  /** Return today's date string "YYYY-MM-DD" */
+  function todayStr() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  /** Get ids that were shown yesterday (avoid repetition) */
+  function yesterdayIds() {
+    try {
+      const y = JSON.parse(localStorage.getItem('fc_yesterday') || '{}');
+      return y.ids || [];
+    } catch { return []; }
+  }
+
+  /** Pick 5 questions for today, avoiding yesterday's */
+  function pickTodayQuestions() {
+    const avoidIds = new Set(yesterdayIds());
+    let pool = QUESTIONS.filter(q => !avoidIds.has(q.id));
+
+    // If pool too small after filtering, use full set
+    if (pool.length < 5) pool = [...QUESTIONS];
+
+    // Shuffle
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+
+    return pool.slice(0, 5);
+  }
+
+  function isTodayDone() {
+    try {
+      const t = JSON.parse(localStorage.getItem('fc_today') || '{}');
+      return t.date === todayStr() && Array.isArray(t.answers) && t.answers.length === 5;
+    } catch { return false; }
+  }
+
+  function startQuiz() {
+    // Re-use today's questions if we started but didn't finish
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('fc_today') || '{}'); } catch {}
+
+    if (saved && saved.date === todayStr() && saved.questions) {
+      todayQuestions = saved.questions.map(id => QUESTIONS.find(q => q.id === id));
+      todayAnswers   = saved.answers || [];
+      currentQIndex  = todayAnswers.length;
+    } else {
+      todayQuestions = pickTodayQuestions();
+      todayAnswers   = [];
+      currentQIndex  = 0;
+      saveTodayProgress();
+    }
+
+    _answerLocked = false;
+    renderQuestion();
+    showScreen('quiz');
+  }
+
+  // ════════════════════════════════════════════════
+  //  QUIZ  –  RENDER + ANSWER
+  // ════════════════════════════════════════════════
+  function renderQuestion() {
+    const q   = todayQuestions[currentQIndex];
+    const num = currentQIndex + 1;
+    const tot = todayQuestions.length;
+
+    document.getElementById('quizCounter').textContent   = `שאלה ${num} מתוך ${tot}`;
+    document.getElementById('quizProgressFill').style.width = Math.round(((num - 1) / tot) * 100) + '%';
+
+    // Animate card replacement
+    const card = document.getElementById('quizCard');
+    card.style.animation = 'none';
+    card.offsetHeight; // reflow
+    card.style.animation = '';
+
+    document.getElementById('quizEmoji').textContent        = q.emoji;
+    document.getElementById('quizQuestionText').textContent = q.text;
+
+    // Build answer buttons
+    const answersDiv = document.getElementById('quizAnswers');
+    answersDiv.innerHTML = '';
+
+    const options = q.type === 'yn' ? ['כן', 'לא'] : q.opts;
+    const isTwoCols = options.length === 2;
+
+    answersDiv.className = 'quiz-answers' + (isTwoCols ? ' two-cols' : '');
+
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'answer-btn';
+      btn.textContent = opt;
+      btn.onclick = () => answerQuestion(opt);
+      answersDiv.appendChild(btn);
+    });
+  }
+
+  function answerQuestion(answer) {
+    if (_answerLocked) return;
+    _answerLocked = true;
+
+    const q = todayQuestions[currentQIndex];
+    todayAnswers.push({ id: q.id, text: q.text, emoji: q.emoji, answer });
+    currentQIndex++;
+
+    saveTodayProgress();
+
+    if (currentQIndex >= todayQuestions.length) {
+      finishQuiz();
+    } else {
+      setTimeout(() => {
+        renderQuestion();
+        _answerLocked = false;
+      }, 200);
+    }
+  }
+
+  function finishQuiz() {
+    // Mark full progress bar
+    document.getElementById('quizProgressFill').style.width = '100%';
+
+    // Save yesterday's ids for next day's rotation
+    const todayIds = todayQuestions.map(q => q.id);
+    localStorage.setItem('fc_yesterday', JSON.stringify({ ids: todayIds }));
+
+    // Save completed today
+    localStorage.setItem('fc_today', JSON.stringify({
+      date: todayStr(),
+      questions: todayIds,
+      answers: todayAnswers,
+    }));
+
+    // Award coins + update streak
+    const { quizCoins, streakBonus, streak } = updateStreakAndCoins();
+    updateWeeklyData(quizCoins + streakBonus, streak);
+
+    // Build rewards section
+    const rewardsDiv = document.getElementById('doneRewards');
+    let rewardsHTML = `
+      <div class="reward-row">
+        <span class="reward-label">✅ השלמת שאלון יומי</span>
+        <span class="reward-amount">+${quizCoins} 💰</span>
+      </div>`;
+    if (streakBonus > 0) {
+      rewardsHTML += `
+      <div class="reward-row">
+        <span class="reward-label">🔥 ${streak} ימים רצופים!</span>
+        <span class="reward-amount">+${streakBonus} 💰</span>
+      </div>`;
+    }
+    rewardsDiv.innerHTML = rewardsHTML;
+
+    // Show toasts with slight delay
+    setTimeout(() => showCoinToast(`+${quizCoins} 💰 מטבעות!`), 400);
+    if (streakBonus > 0) {
+      setTimeout(() => showCoinToast(`🔥 ${streak} ימים! +${streakBonus} 💰`), 2000);
+    }
+
+    // Build summary
+    const summaryDiv = document.getElementById('doneSummary');
+    summaryDiv.innerHTML = '<h3>הסיכום שלך היום</h3>' +
+      todayAnswers.map(a =>
+        `<div class="summary-row">
+           <span class="summary-q">${a.emoji} ${a.text}</span>
+           <span class="summary-a">${a.answer}</span>
+         </div>`
+      ).join('');
+
+    // Funny done message
+    document.getElementById('doneSubtitle').textContent =
+      DONE_MESSAGES[Math.floor(Math.random() * DONE_MESSAGES.length)];
+
+    // Generate + display insight
+    const insight = generateInsight(todayAnswers);
+    document.getElementById('doneInsightText').textContent = insight;
+    document.getElementById('doneInsight').style.display = 'block';
+
+    // Save insight + schedule follow-up push
+    const todayData = JSON.parse(localStorage.getItem('fc_today') || '{}');
+    todayData.todayInsight = insight;
+    localStorage.setItem('fc_today', JSON.stringify(todayData));
+    scheduleFollowupPush();
+
+    showScreen('quiz-done');
+  }
+
+  // ════════════════════════════════════════════════
+  //  SMART INSIGHT
+  // ════════════════════════════════════════════════
+  function generateInsight(answers) {
+    const ans = {};
+    answers.forEach(a => { ans[a.id] = a.answer; });
+
+    // Helper: question appeared AND matches this value
+    const is = (id, val) => ans[id] === val;
+
+    // ── Tier 1: specific combos (both questions must appear today) ──────────
+    if (is(1,'לא')        && is(11,'נמוכה'))   return "נראה שהיום תזדקק להרבה קפה ☕ שינה טובה הלילה תשנה את כל המשוואה";
+    if (is(1,'כן')        && is(11,'נמוכה'))   return "ישנת טוב אבל עדיין עייפ/ה? הגוף שלך אולי מנסה לומר לך משהו 🤔";
+    if (is(2,'כן')        && is(11,'גבוהה!')) return "התאמנת + אנרגיה גבוהה - הגוף שלך בפורמה אמיתית 💪🔥";
+    if (is(2,'כן')        && is(9,'בטח!'))    return "התאמנת + הספקת את הכל - יום כזה שרוצים לשכפל 🚀";
+    if (is(16,'מאוד קשה') && is(2,'כן'))      return "קמת בקושי ועדיין התאמנ/ת - זה נקרא מחויבות אמיתית 🏆";
+    if (is(6,'כן')        && is(7,'לא'))      return "יום לחוץ ובלי צחוק? כוס תה ודקה של נשימה עמוקה - ממש עוזר 🍵";
+    if (is(6,'כן')        && is(7,'כן'))      return "גם ביום לחוץ מצאת לצחוק - זה ממש לא מובן מאליו 😄";
+    if (is(7,'כן')        && is(10,'כן'))     return "צחוק + ראית משהו יפה - יש ימים שפשוט מרגישים נכון 🌸";
+    if (is(18,'כן')       && is(5,'לא'))      return "הרגשת בדידות ולא דיברת עם אף אחד - הודעה אחת לחבר/ה יכולה לשנות הכל 💬";
+    if (is(5,'כן')        && is(15,'כן'))     return "דיברת עם חבר/ה + הרגשת מוערך/ת - זה בדיוק מה שאנשים קרובים עושים בשבילנו 🥰";
+    if (is(19,'לא')       && is(6,'כן'))      return "לחוץ/ה ולא יצאת לאוויר? חמש דקות בחוץ שוות עשרים דקות מנוחה 🌳";
+    if (is(11,'גבוהה!')   && is(9,'בטח!'))   return "אנרגיה מלאה + הספקת הכל - כזה יום שמרגיש כמו win 🔥";
+    if (is(24,'כן')       && is(22,'כן'))     return "כעסת ועדיין שוחחת בעומק - הרגשות מורכבים זה בדיוק להיות אנושי 💭";
+    if (is(8,'כן')        && is(13,'כן'))     return "נשמת עמוק + זמן לעצמך - זו לא מותרות, זו תחזוקה בסיסית 🧘";
+    if (is(3,'ממש לא')    && is(4,'דילגתי')) return "לא שתית מים ולא אכלת בוקר? הגוף שלך עובד שעות נוספות בלי דלק 😅💧";
+
+    // ── Tier 2: כל שאלה בנפרד — תופס כמעט תמיד ──────────────────────────
+    if (is(1,'לא'))          return "לא ישנת טוב? העייפות הזאת אמיתית - הגוף שלך מדבר אליך ☕";
+    if (is(1,'כן'))          return "שינה טובה = בסיס לכל - זה נשמע פשוט אבל מעטים מצליחים בזה 😴✨";
+    if (is(2,'כן'))          return "ספורטאי אמיתי! תן לשרירים לנוח קצת ואל תשכח לשתות מים 💪";
+    if (is(2,'לא'))          return "גם הליכה קצרה של 10 דקות נחשבת - קטן אבל עושה הבדל 🚶";
+    if (is(3,'ממש לא'))      return "תשתה מים עכשיו. ברצינות. הגוף שלך מרגיש את זה גם כשאתה לא שם לב 💧";
+    if (is(4,'דילגתי'))      return "דילגת על ארוחת בוקר? המוח שלך כבר מתכנן את הצהריים... 🍳";
+    if (is(6,'כן'))          return "יום לחוץ? זה בסדר - לחץ הוא אות שמשהו חשוב לך. שווה לשים לב 😤";
+    if (is(6,'בכלל לא'))     return "יום בלי לחץ - זה נדיר וכדאי לשים לב מה עשית אחרת היום 🌿";
+    if (is(7,'כן'))          return "הייתה לך סיבה לצחוק היום - זה לא מקרי, זה מצביע על משהו טוב שיש לך בחיים 😄";
+    if (is(9,'בטח!'))        return "הספקת את מה שרצית - תרשום לך נקודה. ימים כאלה צריך לזהות ולחגוג ✅";
+    if (is(9,'ממש לא'))      return "לא הספקת? אולי הציפיות מעצמך גבוהות מדי - בדוק/י אם הרשימה הייתה ריאלית 🎯";
+    if (is(11,'גבוהה!'))    return "אנרגיה גבוהה! מה אכלת/שתית/עשית היום? כדאי לשמור את הנוסחה הזאת ⚡";
+    if (is(11,'נמוכה'))      return "אנרגיה נמוכה היום - הגוף שלך מבקש משהו. שינה? תנועה? רגע של שקט? 🔋";
+    if (is(14,'כן'))         return "למדת משהו חדש היום - מוח שלומד הוא מוח שצומח, בלי יוצאים מן הכלל 🤓";
+    if (is(15,'כן'))         return "הרגשת מוערך/ת היום - זה משהו שלא לוקחים כמובן מאליו 🥰";
+    if (is(16,'מאוד קשה'))  return "קמת גם כשהיה ממש קשה - רוב האנשים לא מכירים בכוח הזה שיש להם 💪";
+    if (is(17,'כן'))         return "עשית טוב למישהו אחר - זה חוזר אליך, תמיד, אפילו אם לא מיד 🤝";
+    if (is(18,'כן'))         return "הרגשת בדידות? זה תחושה שכדאי לא להתעלם ממנה - אולי כדאי להגיע למישהו 🌧️";
+    if (is(19,'כן'))         return "יצאת לאוויר צח - קטן אבל חשוב. הגוף והראש מרוויחים 🌳";
+    if (is(23,'כן'))         return "מוזיקה ששמחה אותך - לזה יש מדע שלם מאחוריו. תמשיך/י עם זה 🎵";
+    if (is(24,'כן'))         return "כעסת היום - כעס הוא אות, לא תכונה. הוא מספר לך מה חשוב לך 😤";
+    if (is(25,'מצוין!'))     return "יום מצוין! שווה לרשום לעצמך מה הפך אותו לכזה - בשביל לחזור על זה ✨";
+    if (is(25,'קשה'))        return "יום קשה. אבל אתה/את פה, ענית על השאלות, ומחר מתחיל דף חדש 🌅";
+    if (is(10,'כן'))         return "ראית משהו יפה היום - מי ששם לב ליופי בחיי היומיום חי/ה טוב יותר 🌸";
+    if (is(5,'כן'))          return "דיברת עם מישהו קרוב היום - זה משהו שלא תמיד עושים ושווה לעשות יותר 💬";
+    if (is(8,'כן'))          return "לקחת זמן לעצמך - זה לא אנוכיות, זה מה שמאפשר לך לתת לאחרים 🧘";
+    if (is(13,'כן'))         return "לקחת נשימה עמוקה - זה נשמע פשוט, אבל מעטים עושים את זה ביום יום 🌬️";
+
+    // ── Fallback: לא נשאלה אף שאלה ספציפית ──────────────────────────────
+    const fallbacks = [
+      "כל יום שבדקת את עצמך הוא יום שמכבד את עצמך 💜",
+      "ידע עצמי הוא הצעד הראשון לכל שינוי שרוצים לעשות 🌱",
+      "5 שאלות קטנות, הרבה ידע עצמי - ממש ככה זה עובד ⭐",
+      "הכי חשוב שהיית כנה עם עצמך - זה כבר יותר ממה שרוב האנשים עושים 🙏",
+      "כל יום מחדש הוא הזדמנות חדשה - ואתה/את מנצל/ת אותה ✨",
+    ];
+    return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+  }
+
+  // ════════════════════════════════════════════════
+  //  COINS + STREAK
+  // ════════════════════════════════════════════════
+
+  function defaultStats() {
+    return { coins: 0, streak: 0, lastActiveDate: null, unlockedAvatars: [] };
+  }
+
+  function loadStats() {
+    try {
+      return Object.assign(defaultStats(), JSON.parse(localStorage.getItem('fc_stats') || '{}'));
+    } catch { return defaultStats(); }
+  }
+
+  function saveStats(s) {
+    localStorage.setItem('fc_stats', JSON.stringify(s));
+  }
+
+  function getYesterday() {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function updateStreakAndCoins() {
+    const stats  = loadStats();
+    const today  = todayStr();
+    const yest   = getYesterday();
+
+    // Don't award twice in the same day
+    if (stats.lastActiveDate === today) {
+      return { quizCoins: 0, streakBonus: 0, streak: stats.streak };
+    }
+
+    // Update streak
+    if (stats.lastActiveDate === yest) {
+      stats.streak = (stats.streak || 0) + 1;
+    } else {
+      stats.streak = 1;  // reset (missed a day)
+    }
+    stats.lastActiveDate = today;
+
+    // Quiz coins: always +10
+    const quizCoins = 10;
+    stats.coins = (stats.coins || 0) + quizCoins;
+
+    // Streak bonuses (every 3rd day: +5, every 5th day: +10)
+    let streakBonus = 0;
+    if (stats.streak % 3 === 0) streakBonus += 5;
+    if (stats.streak % 5 === 0) streakBonus += 10;
+    stats.coins += streakBonus;
+
+    saveStats(stats);
+    return { quizCoins, streakBonus, streak: stats.streak };
+  }
+
+  // ── Coin Toast ───────────────────────────────────────────────────────────
+  let _toastTimer = null;
+
+  function showCoinToast(text) {
+    const el = document.getElementById('coinToast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  // ════════════════════════════════════════════════
+  //  SHOP
+  // ════════════════════════════════════════════════
+  const SHOP_TIERS = [
+    { price: 50,  label: '50 מטבעות',  ids: ['s1','s2','s3']  },
+    { price: 80,  label: '80 מטבעות',  ids: ['s4','s5','s6']  },
+    { price: 120, label: '120 מטבעות', ids: ['s7','s8','s9']  },
+    { price: 160, label: '160 מטבעות', ids: ['s10','s11','s12'] },
+  ];
+
+  function showShop() {
+    const stats = loadStats();
+    document.getElementById('shopBalance').textContent = `💰 ${stats.coins}`;
+    renderShop();
+    showScreen('shop');
+  }
+
+  function renderShop() {
+    const stats = loadStats();
+    const user  = loadUser();
+    const content = document.getElementById('shopContent');
+
+    content.innerHTML = SHOP_TIERS.map(tier => `
+      <div class="shop-tier">
+        <div class="tier-header">🔓 ${tier.label}</div>
+        <div class="shop-grid">
+          ${tier.ids.map(id => {
+            const av = SHOP_AVATARS.find(a => a.id === id);
+            const isUnlocked = (stats.unlockedAvatars || []).includes(id);
+            const isEquipped  = user && user.avatarId === id;
+            const cls = isEquipped ? 'shop-item equipped'
+                      : isUnlocked ? 'shop-item unlocked'
+                      : 'shop-item locked';
+            const priceLabel  = isEquipped ? '✓ בשימוש'
+                              : isUnlocked ? '✓ פתוח'
+                              : `${tier.price} 💰`;
+            return `
+              <div class="${cls}" data-shop-id="${id}" onclick="handleShopTap('${id}',${tier.price})">
+                <div class="shop-item-circle">
+                  ${av.svg}
+                  ${!isUnlocked ? '<div class="lock-overlay">🔒</div>' : ''}
+                </div>
+                <div class="shop-item-name">${av.name}</div>
+                <div class="shop-item-price">${priceLabel}</div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`
+    ).join('');
+  }
+
+  function handleShopTap(id, price) {
+    const stats = loadStats();
+    const user  = loadUser();
+
+    if (user && user.avatarId === id) return; // already equipped
+
+    if ((stats.unlockedAvatars || []).includes(id)) {
+      equipAvatar(id);
+      return;
+    }
+
+    // Locked
+    if (stats.coins >= price) {
+      stats.coins -= price;
+      stats.unlockedAvatars = [...(stats.unlockedAvatars || []), id];
+      saveStats(stats);
+
+      // Unlock pop animation
+      const el = document.querySelector(`[data-shop-id="${id}"]`);
+      if (el) {
+        el.style.animation = 'unlockPop 0.5s ease';
+        setTimeout(() => { el.style.animation = ''; }, 500);
+      }
+
+      document.getElementById('shopBalance').textContent = `💰 ${stats.coins}`;
+      showCoinToast(`🎉 נפתח! -${price} 💰`);
+      equipAvatar(id);
+    } else {
+      const needed = price - stats.coins;
+      showCoinToast(`חסרים לך ${needed} 💰`);
+
+      const el = document.querySelector(`[data-shop-id="${id}"]`);
+      if (el) {
+        el.style.animation = 'shake 0.4s ease';
+        setTimeout(() => { el.style.animation = ''; }, 400);
+      }
+    }
+  }
+
+  function equipAvatar(id) {
+    const user = loadUser();
+    if (!user) return;
+    user.avatarId = id;
+    saveUser(user);
+    if (avatarSVGs[id]) {
+      document.getElementById('homeAvatar').innerHTML = avatarSVGs[id];
+    }
+    setTimeout(renderShop, 80);
+  }
+
+  // ════════════════════════════════════════════════
+  //  LOCAL STORAGE HELPERS
+  // ════════════════════════════════════════════════
+  function saveTodayProgress() {
+    localStorage.setItem('fc_today', JSON.stringify({
+      date: todayStr(),
+      questions: todayQuestions.map(q => q.id),
+      answers: todayAnswers,
+    }));
+  }
+
+  function saveUser(user) {
+    localStorage.setItem('fc_user', JSON.stringify(user));
+  }
+
+  function loadUser() {
+    try { return JSON.parse(localStorage.getItem('fc_user')); }
+    catch { return null; }
+  }
+
+  // ════════════════════════════════════════════════
+  //  DEV TOOLS
+  // ════════════════════════════════════════════════
+  function devResetDay() {
+    localStorage.removeItem('fc_today');
+    showCoinToast('🔧 יום אופס!');
+    showHome(loadUser());
+  }
+
+  function devResetProfile() {
+    localStorage.removeItem('fc_user');
+    localStorage.removeItem('fc_welcomed');
+    showScreen('splash');
+    updateProgress();
+  }
+
+  function devTestPush() {
+    if (!('Notification' in window)) {
+      alert('הדפדפן הזה לא תומך בהתראות.');
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      _sendTestPush();
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      _showNotifInstructions();
+      return;
+    }
+    // permission === 'default' — try requesting now
+    Notification.requestPermission().then(perm => {
+      if (perm === 'granted') {
+        const user = loadUser();
+        localStorage.setItem('fc_notif', JSON.stringify({ time: user ? user.time : '', enabled: true }));
+        _sendTestPush();
+      } else if (perm === 'denied') {
+        _showNotifInstructions();
+      } else {
+        // Still 'default' — browser silently blocked (likely file://)
+        _showNotifInstructions('file');
+      }
+    });
+  }
+
+  function _sendTestPush() {
+    const user = loadUser();
+    const name = user ? user.name : '';
+    const notif = new Notification('Feeling Check 💜', {
+      body: `בדיקה בלבד 🔧 — בוקר טוב ${name}! הגיע הזמן לשאלון היומי 🌅`,
+      tag: 'fc-dev-test',
+    });
+    notif.onclick = () => { window.focus(); notif.close(); };
+    showCoinToast('✅ פוש נשלח!');
+  }
+
+  function _showNotifInstructions(reason) {
+    const isFile = reason === 'file' || location.protocol === 'file:';
+    if (isFile) {
+      alert(
+        '⚠️ התראות חסומות על קבצים מקומיים (file://)\n\n' +
+        'דפדפנים לא מאפשרים התראות כשפותחים HTML ישירות מהדיסק.\n\n' +
+        'כדי לבדוק התראות:\n' +
+        '• הפעל שרת מקומי (למשל VS Code → Live Server)\n' +
+        '• או פתח את הקובץ דרך http://localhost'
+      );
+    } else {
+      alert(
+        '🔕 הרשאת התראות נחסמה\n\n' +
+        'כדי לאפשר ידנית:\n' +
+        'לחץ על האייקון 🔒 בשורת הכתובת\n' +
+        '← הרשאות אתר\n' +
+        '← התראות\n' +
+        '← אפשר\n\n' +
+        'לאחר מכן רענן את הדף (F5)'
+      );
+    }
+  }
+
+  // ════════════════════════════════════════════════
+  //  NOTIFICATIONS  (Stage 4a)
+  // ════════════════════════════════════════════════
+  let _notifUser = null;         // temp store while showing in-app prompt
+  let _notifCheckStarted = false; // prevent duplicate intervals
+
+  function requestNotifPermission(user) {
+    _notifUser = user;
+
+    // Show user's chosen time in the badge
+    const badge = document.getElementById('notifTimeBadge');
+    if (badge && user.time) badge.textContent = `⏰ בשעה ${user.time}`;
+
+    // If browser already decided — skip the in-app prompt
+    if ('Notification' in window && Notification.permission === 'granted') {
+      localStorage.setItem('fc_notif', JSON.stringify({ time: user.time, enabled: true }));
+      showHome(user);
+      return;
+    }
+    if ('Notification' in window && Notification.permission === 'denied') {
+      showHome(user);
+      return;
+    }
+
+    // Show our friendly in-app prompt
+    showScreen('notif-prompt');
+  }
+
+  function grantNotifications() {
+    const user = _notifUser || loadUser();
+    if (!('Notification' in window)) {
+      showCoinToast('ההתראות לא נתמכות בדפדפן זה');
+      showHome(user);
+      return;
+    }
+    Notification.requestPermission().then(perm => {
+      if (perm === 'granted') {
+        localStorage.setItem('fc_notif', JSON.stringify({ time: user ? user.time : '', enabled: true }));
+        showCoinToast('מעולה! נתראה בבוקר 🌅');
+        showHome(user);
+      } else if (perm === 'denied') {
+        showHome(user);
+        setTimeout(() => _showNotifInstructions(), 400);
+      } else {
+        // 'default' — browser silently blocked (file:// or other restriction)
+        showHome(user);
+        setTimeout(() => _showNotifInstructions('file'), 400);
+      }
+    });
+  }
+
+  function skipNotifications() {
+    localStorage.setItem('fc_notif', JSON.stringify({ time: '', enabled: false }));
+    showCoinToast('אין בעיה, אפשר להפעיל בהגדרות הטלפון מאוחר יותר');
+    showHome(_notifUser || loadUser());
+  }
+
+  function setupNotificationCheck() {
+    if (_notifCheckStarted) return;
+    _notifCheckStarted = true;
+
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+    let notifData;
+    try { notifData = JSON.parse(localStorage.getItem('fc_notif') || '{}'); }
+    catch { notifData = {}; }
+    if (!notifData.enabled || !notifData.time) return;
+
+    const check = () => {
+      const now = new Date();
+      // Morning reminder — only if quiz not yet done
+      if (!isTodayDone()) {
+        const [h, m] = notifData.time.split(':').map(Number);
+        if (now.getHours() === h && now.getMinutes() === m) {
+          showMorningNotification();
+        }
+      }
+      // Follow-up push — only if quiz is done
+      checkFollowupPush();
+    };
+
+    setInterval(check, 60000);  // check every minute
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) check();
+    });
+  }
+
+  function showMorningNotification() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const user = loadUser();
+    const name = user ? user.name : '';
+    const notif = new Notification('Feeling Check 💜', {
+      body: `בוקר טוב ${name}! הגיע הזמן לשאלון היומי 🌅`,
+      tag: 'fc-daily',
+    });
+    notif.onclick = () => {
+      window.focus();
+      startQuiz();
+      notif.close();
+    };
+  }
+
+  // ════════════════════════════════════════════════
+  //  WEEKLY SUMMARY  (Stage 5a)
+  // ════════════════════════════════════════════════
+
+  function getWeekSunday() {
+    const d = new Date();
+    d.setDate(d.getDate() - d.getDay()); // rewind to this week's Sunday
+    return d.toISOString().slice(0, 10);
+  }
+
+  function defaultWeekly() {
+    return { weekStart: getWeekSunday(), activeDates: [], coinsEarned: 0, maxStreak: 0, pushSent: false };
+  }
+
+  function loadWeekly() {
+    try { return Object.assign(defaultWeekly(), JSON.parse(localStorage.getItem('fc_weekly') || '{}')); }
+    catch { return defaultWeekly(); }
+  }
+
+  function saveWeekly(w) { localStorage.setItem('fc_weekly', JSON.stringify(w)); }
+
+  /** Called from finishQuiz() after coins/streak are calculated */
+  function updateWeeklyData(coinsEarned, currentStreak) {
+    let weekly = loadWeekly();
+    if (weekly.weekStart !== getWeekSunday()) weekly = defaultWeekly(); // new week
+
+    const today = todayStr();
+    if (!weekly.activeDates.includes(today)) weekly.activeDates.push(today);
+    weekly.coinsEarned += coinsEarned;
+    if (currentStreak > weekly.maxStreak) weekly.maxStreak = currentStreak;
+    saveWeekly(weekly);
+  }
+
+  let _weeklyCheckStarted = false;
+
+  function scheduleWeeklySummaryCheck() {
+    if (_weeklyCheckStarted) return;
+    _weeklyCheckStarted = true;
+    setInterval(checkWeeklySummary, 60000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) checkWeeklySummary();
+    });
+    checkWeeklySummary(); // check immediately on home load
+  }
+
+  function checkWeeklySummary() {
+    const now = new Date();
+    if (now.getDay() !== 4) return; // only Thursday (0=Sun … 4=Thu)
+    const pastTime = now.getHours() > 19 || (now.getHours() === 19 && now.getMinutes() >= 30);
+    if (!pastTime) return;
+
+    const weekly = loadWeekly();
+    if (weekly.weekStart !== getWeekSunday()) return; // stale data, new week not started yet
+    if (weekly.pushSent) return; // already triggered this week
+
+    weekly.pushSent = true;
+    saveWeekly(weekly);
+
+    // App is visible — show in-app directly
+    if (!document.hidden) {
+      showWeeklySummary();
+      return;
+    }
+    // App in background — send push notification
+    if ('Notification' in window && Notification.permission === 'granted') {
+      const notif = new Notification('Feeling Check 💜', {
+        body: 'הגיע זמן הסיכום השבועי! 📊 כמה ימים הצלחת השבוע?',
+        tag: 'fc-weekly',
+      });
+      notif.onclick = () => { window.focus(); notif.close(); showWeeklySummary(); };
+    }
+  }
+
+  function showWeeklySummary() {
+    let weekly = loadWeekly();
+    if (weekly.weekStart !== getWeekSunday()) weekly = defaultWeekly();
+
+    const activeDates = weekly.activeDates || [];
+    const activeDays  = activeDates.length;
+    const hebrewLabels = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳'];
+
+    // Build Sun–Thu dates of this week
+    const sunday = new Date();
+    sunday.setDate(sunday.getDate() - sunday.getDay());
+    const weekDates = Array.from({ length: 5 }, (_, i) => {
+      const d = new Date(sunday);
+      d.setDate(sunday.getDate() + i);
+      return d.toISOString().slice(0, 10);
+    });
+
+    // Render day circles
+    document.getElementById('weeklyDays').innerHTML = weekDates.map((date, i) => {
+      const active = activeDates.includes(date);
+      return `
+        <div class="weekly-day">
+          <div class="weekly-day-circle ${active ? 'active' : 'inactive'}">${active ? '✓' : '○'}</div>
+          <div class="weekly-day-label">${hebrewLabels[i]}</div>
+        </div>`;
+    }).join('');
+
+    // Stats
+    document.getElementById('weeklyCoins').textContent     = weekly.coinsEarned;
+    document.getElementById('weeklyMaxStreak').textContent = weekly.maxStreak;
+
+    // Potential message
+    const missing = 5 - activeDays;
+    const potEl = document.getElementById('weeklyPotential');
+    if (missing > 0) {
+      potEl.textContent = `אם היית פעיל כל 5 ימים היית מרוויח עוד ${missing * 10} 💰`;
+      potEl.style.display = 'block';
+    } else {
+      potEl.style.display = 'none';
+    }
+
+    // Title + message
+    document.getElementById('weeklyBadge').textContent   = getWeeklyTitle(activeDays);
+    document.getElementById('weeklyMessage').textContent = getWeeklyMessage(activeDays);
+
+    showScreen('weekly-summary');
+  }
+
+  function closeWeeklySummary() {
+    showHome(loadUser());
+  }
+
+  function getWeeklyTitle(n) {
+    if (n >= 5) return '🏆 לוחם הבוקר';
+    if (n === 4) return '⭐ המתמיד';
+    if (n === 3) return '📚 התלמיד';
+    if (n === 2) return '🌊 הלא-רגיל';
+    if (n === 1) return '👻 הנעלם';
+    return '💨 הרפאים';
+  }
+
+  function getWeeklyMessage(n) {
+    if (n >= 5) return 'שבוע מושלם! 5 מתוך 5. אתה/את פשוט לגמרי בוס/ית 👑';
+    if (n === 4) return 'כמעט מושלם! 4/5 זה ממש טוב. שבוע הבא הולכים על 5? 💪';
+    if (n === 3) return '3/5 — בינוני, אבל לפחות ניסית! שבוע הבא קצת יותר? 🤷';
+    if (n === 2) return 'שני ימים. הם ספרו. אבל היו עוד שלושה... 😅';
+    if (n === 1) return 'ביום אחד הספקת? אנחנו בטוחים שהיו לך תוכניות... 🤔';
+    return 'לא הצלחנו למצוא אותך השבוע. הכל בסדר שם? 👻';
+  }
+
+  // ════════════════════════════════════════════════
+  //  FOLLOW-UP PUSH  (Stage 4b)
+  // ════════════════════════════════════════════════
+
+  /** Called after quiz completion — picks a random 14:xx–17:xx slot for today */
+  function scheduleFollowupPush() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+    let td;
+    try { td = JSON.parse(localStorage.getItem('fc_today') || '{}'); } catch { return; }
+    if (td.followupHour != null) return; // already scheduled today
+
+    const hour   = 14 + Math.floor(Math.random() * 4); // 14–17
+    const minute = Math.floor(Math.random() * 60);
+    td.followupHour     = hour;
+    td.followupMinute   = minute;
+    td.followupSent     = false;
+    td.followupResponded = false;
+    localStorage.setItem('fc_today', JSON.stringify(td));
+  }
+
+  /** Runs every minute + on visibility-change — fires follow-up when time is reached */
+  function checkFollowupPush() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    if (!isTodayDone()) return;
+
+    let td;
+    try { td = JSON.parse(localStorage.getItem('fc_today') || '{}'); } catch { return; }
+    if (td.followupHour == null || td.followupSent) return;
+
+    const now = new Date();
+    const pastTime = now.getHours() > td.followupHour ||
+      (now.getHours() === td.followupHour && now.getMinutes() >= td.followupMinute);
+    if (!pastTime) return;
+
+    // Mark sent before firing (prevents duplicates)
+    td.followupSent = true;
+    localStorage.setItem('fc_today', JSON.stringify(td));
+    sendFollowupPush(td);
+  }
+
+  function sendFollowupPush(td) {
+    const message = generateFollowupMessage(td.todayInsight || '');
+    const notif = new Notification('Feeling Check 💜', {
+      body: message,
+      tag: 'fc-followup',
+    });
+    notif.onclick = () => {
+      window.focus();
+      notif.close();
+      onFollowupResponse();
+    };
+  }
+
+  /** Called when user taps the follow-up notification */
+  function onFollowupResponse() {
+    let td;
+    try { td = JSON.parse(localStorage.getItem('fc_today') || '{}'); } catch { td = {}; }
+    if (td.followupResponded) { showHome(loadUser()); return; } // don't double-award
+
+    td.followupResponded = true;
+    localStorage.setItem('fc_today', JSON.stringify(td));
+
+    const stats = loadStats();
+    let earned = 3;
+    stats.coins += 3;
+
+    // +2 bonus: completed quiz AND responded to follow-up
+    if (isTodayDone()) {
+      stats.coins += 2;
+      earned += 2;
+    }
+    saveStats(stats);
+
+    showHome(loadUser());
+    setTimeout(() => showCoinToast(`+${earned} 💰 ענית על הפוש!`), 350);
+  }
+
+  /** Maps insight text → follow-up question */
+  function generateFollowupMessage(insight) {
+    const i = (insight || '').toLowerCase();
+    if (i.includes('קפה') || i.includes('עייפ'))                  return 'נו, שתית מספיק קפה היום? ☕';
+    if (i.includes('התאמנ') || i.includes('ספורטא') || i.includes('שריר')) return 'השרירים כבר כואבים? 💪';
+    if (i.includes('מים') || i.includes('שתיה'))                  return 'שתית מים מאז הבוקר? 💧';
+    if (i.includes('צחוק') || i.includes('לצחוק'))                return 'עוד היום גרם לך לחייך? 😄';
+    if (i.includes('בדיד'))                                        return 'כבר הגעת למישהו שאתה מחבב? 💬';
+    if (i.includes('לחוץ') || i.includes('לחץ'))                  return 'הלחץ קצת שכך מאז הבוקר? 😤';
+    if (i.includes('אנרגי'))                                       return 'האנרגיה שרדה עד עכשיו? ⚡';
+    if (i.includes('נשימ') || i.includes('נשם'))                   return 'לקחת עוד נשימה עמוקה היום? 🌬️';
+    if (i.includes('אוויר') || i.includes('יצאת'))                return 'יצאת שוב לאוויר צח? 🌳';
+    if (i.includes('מוזיק') || i.includes('שיר'))                  return 'השמעת עוד שיר שאהבת היום? 🎵';
+    if (i.includes('כעס') || i.includes('עצבנ'))                   return 'הכעס כבר עבר? 😤';
+    if (i.includes('מצוין') || i.includes('לשכפל'))               return 'היום המשיך להיות מצוין? ✨';
+    if (i.includes('קשה'))                                         return 'היום השתפר מאז הבוקר? 🌅';
+    if (i.includes('למדת') || i.includes('מוח') || i.includes('גילית')) return 'עוד גילית משהו חדש מאז? 🤓';
+    if (i.includes('מוערכ'))                                       return 'מישהו הזכיר לך עוד פעם שאתה מדהים? 🥰';
+    const fallbacks = [
+      'איך הולך אחרי הצהריים? 🌤️',
+      'עדכן אותנו — היום היה שווה? 💜',
+      'נשאר עוד כוח ליום? ⚡',
+      'היום הולך בכיוון הנכון? 🌟',
+      'מה הייתה ההחלטה הכי טובה שלך היום? 🎯',
+    ];
+    return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+  }
+
+  // ════════════════════════════════════════════════
+  //  SETTINGS + INVITE  (Stage 5b)
+  // ════════════════════════════════════════════════
+  let _settingsAvatarId = null;
+
+  const _onboardingLabels = {
+    m1: 'כהה', m2: 'בהיר', m3: 'משקפיים',
+    f1: 'שיער כהה', f2: 'שיער ג׳ינג׳י', f3: 'קוקייה',
+  };
+
+  function showSettings() {
+    const user = loadUser();
+    if (!user) return;
+
+    document.getElementById('settingsName').value = user.name || '';
+    document.getElementById('settingsAge').value  = user.age  || '';
+    document.getElementById('settingsTime').value = user.time || '';
+
+    _settingsAvatarId = user.avatarId;
+
+    // Build avatar grid: onboarding avatars for user's gender + unlocked shop avatars
+    const stats = loadStats();
+    const baseIds   = user.gender === 'female' ? ['f1','f2','f3'] : ['m1','m2','m3'];
+    const shopIds   = stats.unlockedAvatars || [];
+    const allIds    = [...baseIds, ...shopIds];
+
+    document.getElementById('settingsAvatarGrid').innerHTML = allIds.map(id => {
+      const svg   = avatarSVGs[id] || '';
+      const shopAv = SHOP_AVATARS.find(a => a.id === id);
+      const label  = shopAv ? shopAv.name : (_onboardingLabels[id] || id);
+      const sel    = id === _settingsAvatarId ? 'selected' : '';
+      return `
+        <div class="avatar-item ${sel}" data-id="${id}" onclick="selectSettingsAvatar(this)">
+          <div class="avatar-circle">${svg}</div>
+          <span class="avatar-label">${label}</span>
+        </div>`;
+    }).join('');
+
+    showScreen('settings');
+  }
+
+  function selectSettingsAvatar(el) {
+    document.querySelectorAll('#settingsAvatarGrid .avatar-item')
+      .forEach(i => i.classList.remove('selected'));
+    el.classList.add('selected');
+    _settingsAvatarId = el.dataset.id;
+  }
+
+  function saveSettings() {
+    const name = document.getElementById('settingsName').value.trim();
+    const age  = document.getElementById('settingsAge').value.trim();
+    const time = document.getElementById('settingsTime').value;
+
+    if (!name) { alert('נא להזין שם 😊'); document.getElementById('settingsName').focus(); return; }
+    if (!age || isNaN(age) || +age < 5 || +age > 120) { alert('נא להזין גיל תקין'); return; }
+
+    const user = loadUser();
+    user.name     = name;
+    user.age      = age;
+    user.time     = time;
+    user.avatarId = _settingsAvatarId || user.avatarId;
+    saveUser(user);
+
+    // Keep notification schedule in sync
+    try {
+      const nd = JSON.parse(localStorage.getItem('fc_notif') || '{}');
+      if (nd.enabled) { nd.time = time; localStorage.setItem('fc_notif', JSON.stringify(nd)); }
+    } catch {}
+
+    showCoinToast('הגדרות נשמרו ✓');
+    showHome(user);
+  }
+
+  function resetAccount() {
+    if (!confirm('פעולה זו תמחק את כל המטבעות, האווטרים והנתונים שלך.\nהאם אתה בטוח?')) return;
+    localStorage.clear();
+    showScreen('splash');
+    updateProgress();
+  }
+
+  function inviteFriend() {
+    const msg = encodeURIComponent(
+      'היי! אני משתמש באפליקציה Feeling Check - בדיקת מצב רוח יומית קלילה ומשחקית 😊 תנסה גם: https://dadi-attas.github.io/feeling-check/'
+    );
+    window.open(`https://wa.me/?text=${msg}`, '_blank');
+  }
+
+  // ════════════════════════════════════════════════
+  //  SCREEN SWITCHER
+  // ════════════════════════════════════════════════
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+</script>
+</body>
+</html>
